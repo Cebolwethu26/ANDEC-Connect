@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ANDEC Connect | Automotive Marketplace</title>
+  <style>
+    :root {
+      --navy: #10233f;
+      --blue: #0879e8;
+      --blue-dark: #075fae;
+      --sky: #eef6ff;
+      --green: #18864b;
+      --amber: #b96808;
+      --ink: #172033;
+      --muted: #667085;
+      --border: #d8e0ea;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #f4f7fb; color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar { background: var(--navy); color: white; padding: 14px 5%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
+    .brand-mark { width: 38px; height: 38px; border-radius: 8px; background: var(--blue); display: grid; place-items: center; }
+    .nav { display: flex; gap: 4px; flex-wrap: wrap; }
+    .nav button { background: transparent; color: #dce8f7; border: 0; padding: 9px 12px; }
+    .nav button.active { background: rgba(255,255,255,.12); color: white; border-radius: 7px; }
+    .hero { background: linear-gradient(120deg, #17345c, #10233f); color: white; padding: 42px 5% 36px; }
+    .hero-inner { max-width: 1180px; margin: auto; }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 44px); }
+    .hero p { margin: 0 0 22px; color: #dbe8f7; }
+    .search-grid { background: white; padding: 16px; border-radius: 12px; display: grid; grid-template-columns: 1fr 1fr 1.5fr auto; gap: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.16); }
+    input, select, textarea { width: 100%; border: 1px solid var(--border); border-radius: 7px; padding: 12px; background: white; color: var(--ink); }
+    textarea { min-height: 82px; resize: vertical; }
+    .primary { background: var(--blue); color: white; border: 0; border-radius: 7px; padding: 12px 18px; font-weight: 700; }
+    .primary:hover { background: var(--blue-dark); }
+    .secondary { background: white; color: var(--blue-dark); border: 1px solid #a9c9ea; border-radius: 7px; padding: 10px 14px; font-weight: 700; }
+    main { max-width: 1180px; margin: auto; padding: 28px 5% 60px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    .section-head h2, .section-head p { margin: 0 0 5px; }
+    .muted { color: var(--muted); }
+    .notice { background: #fff8e8; border: 1px solid #ead69e; border-radius: 8px; padding: 12px 14px; color: #68450a; margin: 12px 0; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 18px; box-shadow: 0 3px 12px rgba(16,35,63,.04); }
+    .card h3 { margin: 0 0 8px; }
+    .card p { margin: 5px 0; }
+    .price { color: var(--blue-dark); font-size: 22px; font-weight: 800; }
+    .stock { color: var(--green); font-weight: 700; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .actions button { flex: 1; min-width: 125px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .form-grid .wide { grid-column: 1 / -1; }
+    .service-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid #edf0f4; }
+    .tag { display: inline-block; border-radius: 999px; background: var(--sky); color: var(--blue-dark); padding: 5px 9px; font-size: 13px; margin-right: 5px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(10,23,42,.62); z-index: 20; padding: 20px; overflow-y: auto; }
+    .modal-backdrop.open { display: grid; place-items: start center; }
+    .modal { background: white; border-radius: 12px; width: min(760px, 100%); margin: 20px auto; padding: 24px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+    .close { border: 0; background: #edf1f5; border-radius: 50%; width: 36px; height: 36px; font-size: 20px; }
+    .summary { background: var(--sky); border-radius: 8px; padding: 14px; margin: 12px 0 18px; }
+    .empty { border: 1px dashed var(--border); border-radius: 10px; background: white; padding: 28px; text-align: center; color: var(--muted); }
+    .stat { font-size: 28px; font-weight: 800; color: var(--blue-dark); }
+    @media (max-width: 800px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .search-grid, .grid, .form-grid { grid-template-columns: 1fr; }
+      .form-grid .wide { grid-column: auto; }
+      .service-row { grid-template-columns: 1fr; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      main { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">AC</span> ANDEC Connect</div>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="active" data-view="marketplace">Marketplace</button>
+      <button data-view="business">Business registration</button>
+      <button data-view="inventory">Inventory & services</button>
+      <button data-view="requests">My requests</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <h1>Find parts. Compare suppliers. Choose a workshop.</h1>
+      <p>One automotive marketplace for South African parts, workshops and vehicle owners.</p>
+      <div class="search-grid">
+        <select id="searchProvince" aria-label="Province">
+          <option value="">Province</option>
+          <option>Gauteng</option><option>Western Cape</option><option>KwaZulu-Natal</option>
+          <option>Eastern Cape</option><option>Free State</option><option>Mpumalanga</option>
+          <option>Limpopo</option><option>North West</option><option>Northern Cape</option>
+        </select>
+        <input id="searchCity" list="southAfricaCities" placeholder="Customer city">
+        <datalist id="southAfricaCities">
+          <option value="Benoni"><option value="Kempton Park"><option value="Boksburg"><option value="Germiston">
+          <option value="Johannesburg"><option value="Pretoria"><option value="Durban"><option value="Cape Town">
+        </datalist>
+        <input id="searchPart" placeholder="Search brake pads or part number">
+        <button class="primary" id="searchButton">Search parts</button>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section id="marketplace" class="view active">
+      <div class="section-head">
+        <div><h2>Parts marketplace</h2><p class="muted" id="resultSummary">Search for an automotive part to begin.</p></div>
+      </div>
+      <div id="partResults"></div>
+      <hr style="border:0;border-top:1px solid var(--border);margin:28px 0">
+      <div class="section-head"><div><h2>Workshop services</h2><p class="muted">Compare demo workshops and installation starting prices.</p></div></div>
+      <div id="serviceFilters" class="actions" style="margin-bottom:14px">
+        <input id="workshopSearch" placeholder="Search workshop or service" style="flex:2;min-width:220px">
+        <select id="workshopProvince" style="flex:1;min-width:180px">
+          <option value="">All provinces</option><option>Gauteng</option><option>Western Cape</option>
+          <option>KwaZulu-Natal</option><option>Eastern Cape</option><option>Free State</option>
+          <option>Mpumalanga</option><option>Limpopo</option><option>North West</option><option>Northern Cape</option>
+        </select>
+      </div>
+      <div class="grid" id="workshopResults"></div>
+    </section>
+
+    <section id="business" class="view">
+      <div class="section-head"><div><h2>Register a business</h2><p class="muted">Register a supplier, workshop or both.</p></div></div>
+      <div class="notice"><strong>Prototype disclaimer:</strong> All registration details are self-declared and saved only in this browser. They are not independently verified. Formal verification, document checks and approval workflows are planned for production.</div>
+      <div class="card">
+        <form id="businessForm" class="form-grid">
+          <input name="registeredName" placeholder="Registered business name" required>
+          <select name="businessType" required>
+            <option value="">Business type</option><option value="parts supplier">Parts supplier</option>
+            <option value="workshop">Automotive workshop</option><option value="both">Both supplier and workshop</option>
+          </select>
+          <input name="registrationNumber" placeholder="Business registration number" required>
+          <select name="country" required><option value="South Africa">South Africa</option></select>
+          <select name="province" required>
+            <option value="">Province</option><option>Gauteng</option><option>Western Cape</option>
+            <option>KwaZulu-Natal</option><option>Eastern Cape</option><option>Free State</option>
+            <option>Mpumalanga</option><option>Limpopo</option><option>North West</option><option>Northern Cape</option>
+          </select>
+          <input name="city" list="southAfricaCities" placeholder="City" required>
+          <input name="address" class="wide" placeholder="Physical address" required>
+          <input name="phone" placeholder="Phone number" required>
+          <input name="email" type="email" placeholder="Email address" required>
+          <textarea name="offerings" class="wide" placeholder="Available inventory or services" required></textarea>
+          <div class="wide"><button class="primary" type="submit">Register business</button></div>
+        </form>
+      </div>
+      <h3 style="margin-top:24px">Registered businesses</h3>
+      <div id="businessList" class="grid"></div>
+    </section>
+
+    <section id="inventory" class="view">
+      <div class="section-head"><div><h2>Inventory & workshop services</h2><p class="muted">Manage demo listings without affecting existing data.</p></div></div>
+      <div class="grid">
+        <div class="card" style="grid-column:span 2">
+          <h3>Add or update parts</h3>
+          <form id="inventoryForm" class="form-grid">
+            <input name="name" placeholder="Part name" required>
+            <input name="supplier" placeholder="Supplier name" required>
+            <input name="city" placeholder="Supplier city" required>
+            <select name="province" required><option value="">Province</option><option>Gauteng</option><option>Western Cape</option><option>KwaZulu-Natal</option><option>Eastern Cape</option><option>Free State</option><option>Mpumalanga</option><option>Limpopo</option><option>North West</option><option>Northern Cape</option></select>
+            <input name="price" type="number" min="0" step="0.01" placeholder="Price (ZAR)" required>
+            <input name="stock" type="number" min="0" step="1" placeholder="Stock quantity" required>
+            <input name="partNumber" class="wide" placeholder="Part number (optional)">
+            <div class="wide"><button class="primary" type="submit">Save to inventory</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Marketplace snapshot</h3>
+          <p><span class="stat" id="supplierCount">0</span><br><span class="muted">registered businesses</span></p>
+          <p><span class="stat" id="partCount">0</span><br><span class="muted">parts in inventory</span></p>
+          <p><span class="stat" id="serviceCount">0</span><br><span class="muted">workshop services</span></p>
+        </div>
+      </div>
+      <h3>Current inventory</h3><div id="inventoryList" class="grid"></div>
+      <hr style="border:0;border-top:1px solid var(--border);margin:28px 0">
+      <div class="card">
+        <h3>Workshop service</h3>
+        <form id="serviceForm" class="form-grid">
+          <input name="name" placeholder="Service name" required>
+          <input name="price" type="number" min="0" step="0.01" placeholder="Starting price (ZAR)" required>
+          <input name="workshop" placeholder="Workshop name" required>
+          <input name="city" placeholder="Workshop city" required>
+          <select name="province" required><option value="">Province</option><option>Gauteng</option><option>Western Cape</option><option>KwaZulu-Natal</option><option>Eastern Cape</option><option>Free State</option><option>Mpumalanga</option><option>Limpopo</option><option>North West</option><option>Northern Cape</option></select>
+          <input name="phone" placeholder="Contact number" required>
+          <input name="email" type="email" placeholder="Contact email" required>
+          <input name="address" class="wide" placeholder="Workshop address" required>
+          <input name="id" type="hidden">
+          <div class="wide"><button class="primary" type="submit">Save service</button></div>
+        </form>
+      </div>
+      <h3>Workshop service listings</h3><div id="serviceList" class="grid"></div>
+    </section>
+
+    <section id="requests" class="view">
+      <div class="section-head"><div><h2>Saved quotation & booking requests</h2><p class="muted">Demonstration requests only; no real business acceptance is claimed.</p></div></div>
+      <div id="requestList"></div>
+    </section>
+  </main>
+
+  <div id="requestModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head"><div><h2 id="modalTitle">Request a quotation</h2><p class="muted" id="modalSubtitle"></p></div><button class="close" id="closeModal" aria-label="Close">&times;</button></div>
+      <form id="requestForm" class="form-grid">
+        <input name="customerName" placeholder="Customer name" required>
+        <input name="contact" placeholder="Phone or email" required>
+        <input name="vehicleMake" placeholder="Vehicle make" required>
+        <input name="vehicleModel" placeholder="Vehicle model" required>
+        <input name="quantity" type="number" min="1" value="1" required>
+        <select name="preference" required><option value="">Fulfilment preference</option><option value="Collection">Collect the part</option><option value="Delivery">Request delivery</option><option value="Installation">Collect and install</option></select>
+        <input name="preferredDate" type="date" required>
+        <input name="selectedPart" placeholder="Selected part" readonly>
+        <input name="selectedSupplier" placeholder="Selected supplier" readonly>
+        <input name="selectedWorkshop" placeholder="Selected workshop (optional)">
+        <input name="requestedService" placeholder="Requested service (optional)">
+        <textarea name="notes" class="wide" placeholder="Additional details"></textarea>
+        <div class="wide"><button class="primary" type="submit">Submit demonstration request</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="confirmationModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head"><div><h2>Request saved</h2></div><button class="close" id="closeConfirmation" aria-label="Close">&times;</button></div>
+      <div class="summary" id="confirmationDetails"></div>
+      <p class="notice">This is a demonstration request. It has not been sent to or accepted by a real business.</p>
+      <button class="primary" id="viewRequests">View saved requests</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE = {
+      inventory: "andecInventory",
+      businesses: "andecBusinesses",
+      workshops: "andecWorkshops",
+      services: "andecServices",
+      requests: "andecRequests",
+      supplierParts: "andecSupplierParts",
+      suppliers: "andecSuppliers"
+    };
+
+    const demoInventory = [
+      { id:"p1", name:"Brake Pads", supplier:"Kempton Auto Parts", city:"Kempton Park", province:"Gauteng", price:750, stock:14, partNumber:"BP-750K" },
+      { id:"p2", name:"Brake Pads", supplier:"Benoni Brake & Spares", city:"Benoni", province:"Gauteng", price:785, stock:9, partNumber:"BP-785B" },
+      { id:"p3", name:"Brake Pads", supplier:"Boksburg Motor Parts", city:"Boksburg", province:"Gauteng", price:695, stock:20, partNumber:"BP-695X" },
+      { id:"p4", name:"Oil Filter", supplier:"Germiston Parts Hub", city:"Germiston", province:"Gauteng", price:180, stock:25, partNumber:"OF-180G" },
+      { id:"p5", name:"Air Filter", supplier:"Kempton Auto Parts", city:"Kempton Park", province:"Gauteng", price:240, stock:16, partNumber:"AF-240K" }
+    ];
+
+    const demoBusinesses = [
+      { id:"b1", registeredName:"Kempton Auto Parts", businessType:"parts supplier", registrationNumber:"2026/DEMO/001", country:"South Africa", province:"Gauteng", city:"Kempton Park", address:"18 Central Avenue, Kempton Park", phone:"011 555 0101", email:"parts@kempton.demo", offerings:"Brake pads, filters and consumables", verificationStatus:"self-declared" },
+      { id:"b2", registeredName:"Boksburg Motor Parts", businessType:"parts supplier", registrationNumber:"2026/DEMO/002", country:"South Africa", province:"Gauteng", city:"Boksburg", address:"40 Commissioner Street, Boksburg", phone:"011 555 0102", email:"sales@boksburg.demo", offerings:"Brakes, filters and service parts", verificationStatus:"self-declared" }
+    ];
+
+    const demoServices = [
+      { id:"s1", name:"Brake pad replacement", price:850, workshop:"Benoni Brake Centre", city:"Benoni", province:"Gauteng", phone:"011 555 0201", email:"service@benoni.demo", address:"12 Lake Road, Benoni" },
+      { id:"s2", name:"Brake pad replacement", price:790, workshop:"Kempton Mobile Workshop", city:"Kempton Park", province:"Gauteng", phone:"011 555 0202", email:"bookings@kempton.demo", address:"25 Oak Street, Kempton Park" },
+      { id:"s3", name:"Brake pad replacement", price:920, workshop:"Boksburg Auto Repair", city:"Boksburg", province:"Gauteng", phone:"011 555 0203", email:"repairs@boksburg.demo", address:"8 Main Road, Boksburg" },
+      { id:"s4", name:"Vehicle servicing", price:1250, workshop:"Germiston Motor Care", city:"Germiston", province:"Gauteng", phone:"011 555 0204", email:"care@germiston.demo", address:"33 Railway Avenue, Germiston" },
+      { id:"s5", name:"Diagnostics", price:650, workshop:"Benoni Brake Centre", city:"Benoni", province:"Gauteng", phone:"011 555 0201", email:"service@benoni.demo", address:"12 Lake Road, Benoni" },
+      { id:"s6", name:"Oil change", price:480, workshop:"Kempton Mobile Workshop", city:"Kempton Park", province:"Gauteng", phone:"011 555 0202", email:"bookings@kempton.demo", address:"25 Oak Street, Kempton Park" }
+    ];
+
+    function read(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+      catch (_) { return fallback; }
+    }
+    function write(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+    function escapeHtml(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[char]));
+    }
+
+    if (!localStorage.getItem(STORAGE.inventory)) {
+      let initialInventory = demoInventory.map(item => ({ ...item }));
+      const legacySuppliers = read(STORAGE.suppliers, []);
+      const legacyParts = read(STORAGE.supplierParts, []);
+      legacyParts.forEach((part, index) => {
+        const supplier = legacySuppliers[index] || legacySuppliers[0];
+        initialInventory.push({
+          id: "LEGACY-P-" + (index + 1),
+          name: part.name,
+          supplier: supplier ? supplier.business : "Registered supplier",
+          city: supplier ? supplier.city : "",
+          province: supplier ? supplier.province : "",
+          price: Number(part.price),
+          stock: Number(part.stock),
+          partNumber: part.partNumber || ""
+        });
+      });
+      write(STORAGE.inventory, initialInventory);
+    }
+    if (!localStorage.getItem(STORAGE.businesses)) write(STORAGE.businesses, demoBusinesses);
+    if (!localStorage.getItem(STORAGE.services)) write(STORAGE.services, demoServices);
+    if (!localStorage.getItem(STORAGE.requests)) write(STORAGE.requests, []);
+
+    let inventory = read(STORAGE.inventory, demoInventory);
+    let businesses = read(STORAGE.businesses, demoBusinesses);
+    let services = read(STORAGE.services, demoServices);
+    let selectedPart = null;
+    let selectedWorkshop = null;
+
+    function refreshData() {
+      inventory = read(STORAGE.inventory, demoInventory);
+      businesses = read(STORAGE.businesses, demoBusinesses);
+      services = read(STORAGE.services, demoServices);
+      renderBusinessList();
+      renderInventory();
+      renderServices();
+      renderRequests();
+      renderWorkshopResults();
+      updateStats();
+    }
+
+    document.querySelectorAll(".nav button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".nav button").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        document.querySelectorAll(".view").forEach(view => view.classList.remove("active"));
+        document.getElementById(button.dataset.view).classList.add("active");
+      });
+    });
+
+    function showView(viewId) {
+      const button = document.querySelector(`.nav button[data-view="${viewId}"]`);
+      if (button) button.click();
+    }
+
+    document.getElementById("searchButton").addEventListener("click", searchParts);
+    document.getElementById("searchPart").addEventListener("keydown", event => { if (event.key === "Enter") searchParts(); });
+
+    function searchParts() {
+      const province = document.getElementById("searchProvince").value;
+      const city = document.getElementById("searchCity").value.trim();
+      const query = document.getElementById("searchPart").value.trim();
+      const results = document.getElementById("partResults");
+      if (!province || !city || !query) {
+        document.getElementById("resultSummary").textContent = "Please complete province, city and part search.";
+        results.innerHTML = '<div class="empty">Complete all search fields to compare parts.</div>';
+        return;
+      }
+      const matches = inventory.filter(item =>
+        item.province === province && item.name.toLowerCase().includes(query.toLowerCase())
+      ).sort((a, b) =>
+        (a.city.toLowerCase() === city.toLowerCase() ? -1 : 0) - (b.city.toLowerCase() === city.toLowerCase() ? -1 : 0) || a.price - b.price
+      );
+
+      document.getElementById("resultSummary").textContent =
+        `${matches.length} match${matches.length === 1 ? "" : "es"} in ${province} for "${query}"`;
+
+      if (!matches.length) {
+        results.innerHTML = '<div class="empty">No matching parts found in this province.</div>';
+        return;
+      }
+      results.innerHTML = '<div class="grid">' + matches.map((item, index) => `
+        <article class="card">
+          <span class="tag">${escapeHtml(item.city === city ? "Near your city" : "Province result")}</span>
+          <h3>${escapeHtml(item.name)}</h3>
+          <p><strong>${escapeHtml(item.supplier)}</strong></p>
+          <p class="muted">${escapeHtml(item.city)}, ${escapeHtml(item.province)}</p>
+          ${item.partNumber ? `<p class="muted">Part no. ${escapeHtml(item.partNumber)}</p>` : ""}
+          <p class="price">R${Number(item.price).toFixed(2)}</p>
+          <p class="stock">${Number(item.stock)} units available</p>
+          <div class="actions">
+            <button class="secondary" data-part-action="collection" data-index="${index}">Collect</button>
+            <button class="secondary" data-part-action="delivery" data-index="${index}">Request delivery</button>
+            <button class="primary" data-part-action="installation" data-index="${index}">Find workshop</button>
+          </div>
+        </article>
+      `).join("") + "</div>";
+
+      results.querySelectorAll("[data-part-action]").forEach(button => {
+        button.addEventListener("click", () => {
+          const item = matches[Number(button.dataset.index)];
+          selectPart(item, button.dataset.partAction);
+        });
+      });
+    }
+
+    function selectPart(item, preference) {
+      selectedPart = item;
+      selectedWorkshop = null;
+      if (preference === "installation") {
+        const customerCity = document.getElementById("searchCity").value.trim();
+        const customerProvince = document.getElementById("searchProvince").value;
+        const customerMatches = services.filter(service =>
+          service.province === customerProvince &&
+          (service.city.toLowerCase() === customerCity.toLowerCase() || item.city.toLowerCase() === service.city.toLowerCase())
+        );
+        if (!customerMatches.length) {
+          alert("No demo workshops match this city or the selected supplier's city. Try the workshop search below.");
+        } else {
+          document.getElementById("workshopSearch").value = "Brake pad";
+          document.getElementById("workshopProvince").value = customerProvince;
+          renderWorkshopResults(customerCity, item.city);
+          document.getElementById("workshopResults").scrollIntoView({ behavior:"smooth", block:"start" });
+        }
+      } else {
+        openRequest({
+          selectedPart: item.name,
+          selectedSupplier: item.supplier,
+          selectedWorkshop: "",
+          requestedService: "",
+          preference: preference === "delivery" ? "Delivery" : "Collection"
+        });
+      }
+    }
+
+    function openRequest(values) {
+      const form = document.getElementById("requestForm");
+      form.reset();
+      form.elements.quantity.value = "1";
+      form.elements.selectedPart.value = values.selectedPart || "";
+      form.elements.selectedSupplier.value = values.selectedSupplier || "";
+      form.elements.selectedWorkshop.value = values.selectedWorkshop || "";
+      form.elements.requestedService.value = values.requestedService || "";
+      form.elements.preference.value = values.preference || "";
+      document.getElementById("modalSubtitle").textContent =
+        `${values.selectedSupplier || "Supplier"}${values.selectedWorkshop ? " | " + values.selectedWorkshop : ""}`;
+      document.getElementById("requestModal").classList.add("open");
+    }
+
+    document.getElementById("closeModal").addEventListener("click", () => document.getElementById("requestModal").classList.remove("open"));
+    document.getElementById("closeConfirmation").addEventListener("click", () => document.getElementById("confirmationModal").classList.remove("open"));
+    document.getElementById("viewRequests").addEventListener("click", () => { document.getElementById("confirmationModal").classList.remove("open"); showView("requests"); });
+
+    document.getElementById("requestForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(event.target).entries());
+      data.id = "REQ-" + Date.now();
+      data.createdAt = new Date().toISOString();
+      data.status = "Demonstration request saved";
+      data.verification = "Not sent or accepted by a real business";
+      const requests = read(STORAGE.requests, []);
+      requests.unshift(data);
+      write(STORAGE.requests, requests);
+      document.getElementById("requestModal").classList.remove("open");
+      document.getElementById("confirmationDetails").innerHTML = `
+        <strong>${escapeHtml(data.id)}</strong><br>
+        <strong>Customer:</strong> ${escapeHtml(data.customerName)}<br>
+        <strong>Vehicle:</strong> ${escapeHtml(data.vehicleMake)} ${escapeHtml(data.vehicleModel)}<br>
+        <strong>Part:</strong> ${escapeHtml(data.selectedPart)} x ${escapeHtml(data.quantity)}<br>
+        <strong>Supplier:</strong> ${escapeHtml(data.selectedSupplier)}<br>
+        ${data.selectedWorkshop ? `<strong>Workshop:</strong> ${escapeHtml(data.selectedWorkshop)}<br>` : ""}
+        <strong>Preference:</strong> ${escapeHtml(data.preference)}<br>
+        <strong>Preferred date:</strong> ${escapeHtml(data.preferredDate)}
+      `;
+      document.getElementById("confirmationModal").classList.add("open");
+      renderRequests();
+    });
+
+    function renderWorkshopResults(customerCity, supplierCity) {
+      const query = document.getElementById("workshopSearch").value.trim().toLowerCase();
+      const province = document.getElementById("workshopProvince").value;
+      let matches = services.filter(service =>
+        (!province || service.province === province) &&
+        (!query || `${service.name} ${service.workshop} ${service.city}`.toLowerCase().includes(query))
+      );
+      if (customerCity || supplierCity) {
+        matches = matches.sort((a, b) => {
+          const aa = [customerCity, supplierCity].some(city => city && a.city.toLowerCase() === city.toLowerCase());
+          const bb = [customerCity, supplierCity].some(city => city && b.city.toLowerCase() === city.toLowerCase());
+          return bb - aa;
+        });
+      }
+      const container = document.getElementById("workshopResults");
+      if (!matches.length) {
+        container.innerHTML = '<div class="empty" style="grid-column:1/-1">No matching workshop services found.</div>';
+        return;
+      }
+      container.innerHTML = matches.map(service => `
+        <article class="card">
+          <span class="tag">${escapeHtml(service.city)}, ${escapeHtml(service.province)}</span>
+          <h3>${escapeHtml(service.name)}</h3>
+          <p><strong>${escapeHtml(service.workshop)}</strong></p>
+          <p class="muted">${escapeHtml(service.address)}</p>
+          <p class="muted">${escapeHtml(service.phone)} | ${escapeHtml(service.email)}</p>
+          <p class="price">From R${Number(service.price).toFixed(2)}</p>
+          <button class="primary" style="margin-top:10px;width:100%" data-workshop-id="${escapeHtml(service.id)}">Select workshop</button>
+        </article>
+      `).join("");
+      container.querySelectorAll("[data-workshop-id]").forEach(button => {
+        button.addEventListener("click", () => {
+          const service = services.find(item => item.id === button.dataset.workshopId);
+          if (!service) return;
+          selectedWorkshop = service;
+          openRequest({
+            selectedPart: selectedPart ? selectedPart.name : "",
+            selectedSupplier: selectedPart ? selectedPart.supplier : "",
+            selectedWorkshop: service.workshop,
+            requestedService: service.name,
+            preference: "Installation"
+          });
+        });
+      });
+    }
+
+    document.getElementById("workshopSearch").addEventListener("input", () => renderWorkshopResults());
+    document.getElementById("workshopProvince").addEventListener("change", () => renderWorkshopResults());
+
+    document.getElementById("businessForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(event.target).entries());
+      data.id = "B-" + Date.now();
+      data.verificationStatus = "self-declared";
+      data.countryCode = "ZA";
+      data.currency = "ZAR";
+      businesses.unshift(data);
+      write(STORAGE.businesses, businesses);
+      event.target.reset();
+      alert("Business details saved locally. This is a self-declared registration, not a verified listing.");
+      renderBusinessList();
+      updateStats();
+    });
+
+    function renderBusinessList() {
+      const container = document.getElementById("businessList");
+      if (!businesses.length) { container.innerHTML = '<div class="empty">No registered businesses.</div>'; return; }
+      container.innerHTML = businesses.map(business => `
+        <article class="card">
+          <h3>${escapeHtml(business.registeredName)}</h3>
+          <p><span class="tag">${escapeHtml(business.businessType)}</span></p>
+          <p class="muted">${escapeHtml(business.city)}, ${escapeHtml(business.province)}, ${escapeHtml(business.country)}</p>
+          <p>${escapeHtml(business.phone)} | ${escapeHtml(business.email)}</p>
+          <p class="muted">${escapeHtml(business.offerings)}</p>
+          <p><small>Verification: self-declared / not independently verified</small></p>
+        </article>
+      `).join("");
+    }
+
+    document.getElementById("inventoryForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(event.target).entries());
+      data.id = "P-" + Date.now();
+      data.price = Number(data.price);
+      data.stock = Number(data.stock);
+      inventory.push(data);
+      write(STORAGE.inventory, inventory);
+      event.target.reset();
+      alert("Part saved to inventory.");
+      renderInventory();
+      updateStats();
+    });
+
+    function renderInventory() {
+      const container = document.getElementById("inventoryList");
+      if (!inventory.length) { container.innerHTML = '<div class="empty" style="grid-column:1/-1">No inventory items.</div>'; return; }
+      container.innerHTML = inventory.map((item, index) => `
+        <article class="card">
+          <h3>${escapeHtml(item.name)}</h3>
+          <p><strong>${escapeHtml(item.supplier)}</strong></p>
+          <p class="muted">${escapeHtml(item.city)}, ${escapeHtml(item.province)}</p>
+          <p class="price">R${Number(item.price).toFixed(2)}</p>
+          <p class="stock">${Number(item.stock)} units</p>
+          <div class="actions">
+            <button class="secondary" data-edit-part="${index}">Edit</button>
+            <button class="secondary" data-remove-part="${index}">Remove</button>
+          </div>
+        </article>
+      `).join("");
+      container.querySelectorAll("[data-edit-part]").forEach(button => {
+        button.addEventListener("click", () => editPart(Number(button.dataset.editPart)));
+      });
+      container.querySelectorAll("[data-remove-part]").forEach(button => {
+        button.addEventListener("click", () => {
+          if (!confirm("Remove this inventory item?")) return;
+          inventory.splice(Number(button.dataset.removePart), 1);
+          write(STORAGE.inventory, inventory);
+          renderInventory();
+          updateStats();
+        });
+      });
+    }
+
+    function editPart(index) {
+      const item = inventory[index];
+      const price = prompt("Edit price in ZAR:", item.price);
+      if (price === null) return;
+      const stock = prompt("Edit stock quantity:", item.stock);
+      if (stock === null) return;
+      if (Number(price) < 0 || Number(stock) < 0 || !Number.isFinite(Number(price)) || !Number.isFinite(Number(stock))) {
+        alert("Enter valid price and stock values.");
+        return;
+      }
+      item.price = Number(price);
+      item.stock = Number(stock);
+      write(STORAGE.inventory, inventory);
+      renderInventory();
+    }
+
+    document.getElementById("serviceForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(event.target).entries());
+      data.price = Number(data.price);
+      if (data.id) {
+        const index = services.findIndex(item => item.id === data.id);
+        if (index >= 0) services[index] = data;
+      } else {
+        data.id = "S-" + Date.now();
+        services.push(data);
+      }
+      write(STORAGE.services, services);
+      event.target.reset();
+      renderServices();
+      renderWorkshopResults();
+      updateStats();
+    });
+
+    function renderServices() {
+      const container = document.getElementById("serviceList");
+      if (!services.length) { container.innerHTML = '<div class="empty" style="grid-column:1/-1">No workshop services.</div>'; return; }
+      container.innerHTML = services.map(service => `
+        <article class="card">
+          <h3>${escapeHtml(service.name)}</h3>
+          <p><strong>${escapeHtml(service.workshop)}</strong></p>
+          <p class="muted">${escapeHtml(service.city)}, ${escapeHtml(service.province)}</p>
+          <p class="price">From R${Number(service.price).toFixed(2)}</p>
+          <p class="muted">${escapeHtml(service.phone)}</p>
+          <div class="actions">
+            <button class="secondary" data-edit-service="${escapeHtml(service.id)}">Edit</button>
+            <button class="secondary" data-remove-service="${escapeHtml(service.id)}">Remove</button>
+          </div>
+        </article>
+      `).join("");
+      container.querySelectorAll("[data-edit-service]").forEach(button => {
+        button.addEventListener("click", () => editService(button.dataset.editService));
+      });
+      container.querySelectorAll("[data-remove-service]").forEach(button => {
+        button.addEventListener("click", () => {
+          if (!confirm("Remove this workshop service?")) return;
+          services = services.filter(item => item.id !== button.dataset.removeService);
+          write(STORAGE.services, services);
+          renderServices();
+          renderWorkshopResults();
+          updateStats();
+        });
+      });
+    }
+
+    function editService(id) {
+      const service = services.find(item => item.id === id);
+      if (!service) return;
+      const form = document.getElementById("serviceForm");
+      ["name","price","workshop","city","province","phone","email","address","id"].forEach(name => {
+        form.elements[name].value = name === "id" ? service.id : (name === "price" ? service.price : service[name] || "");
+      });
+      form.scrollIntoView({ behavior:"smooth", block:"center" });
+      form.elements.name.focus();
+    }
+
+    function renderRequests() {
+      const requests = read(STORAGE.requests, []);
+      const container = document.getElementById("requestList");
+      if (!requests.length) { container.innerHTML = '<div class="empty">No quotation or booking requests saved yet.</div>'; return; }
+      container.innerHTML = requests.map(request => `
+        <article class="card" style="margin-bottom:12px">
+          <div class="section-head"><div><h3>${escapeHtml(request.id)}</h3><p class="muted">${escapeHtml(request.status)}</p></div><span class="tag">${escapeHtml(request.preference)}</span></div>
+          <div class="form-grid">
+            <p><strong>Customer</strong><br>${escapeHtml(request.customerName)} | ${escapeHtml(request.contact)}</p>
+            <p><strong>Vehicle</strong><br>${escapeHtml(request.vehicleMake)} ${escapeHtml(request.vehicleModel)}</p>
+            <p><strong>Part / supplier</strong><br>${escapeHtml(request.selectedPart)} x ${escapeHtml(request.quantity)}<br>${escapeHtml(request.selectedSupplier)}</p>
+            <p><strong>Workshop / service</strong><br>${escapeHtml(request.selectedWorkshop || "Not selected")}<br>${escapeHtml(request.requestedService || "Not requested")}</p>
+            <p><strong>Preferred date</strong><br>${escapeHtml(request.preferredDate)}</p>
+            <p><strong>Additional details</strong><br>${escapeHtml(request.notes || "None")}</p>
+          </div>
+          <p class="notice">Demonstration only. This request was not sent to or accepted by a real business.</p>
+        </article>
+      `).join("");
+    }
+
+    function updateStats() {
+      document.getElementById("supplierCount").textContent = businesses.length;
+      document.getElementById("partCount").textContent = inventory.length;
+      document.getElementById("serviceCount").textContent = services.length;
+    }
+
+    // Seed localStorage compatibility for previously used supplier inventory keys.
+    if (!localStorage.getItem(STORAGE.suppliers) && businesses.length) {
+      write(STORAGE.suppliers, businesses.map(b => ({
+        business: b.registeredName, contact: b.registeredName, phone: b.phone,
+        city: b.city, province: b.province, address: b.address,
+        country: b.country, currency: b.currency || "ZAR", verificationStatus: "self-declared"
+      })));
+    }
+
+    renderBusinessList();
+    renderInventory();
+    renderServices();
+    renderRequests();
+    renderWorkshopResults();
+    updateStats();
+  </script>
+</body>
+</html>
